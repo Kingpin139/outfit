@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OUTFIT — Graphic Tees, Hoodies & Crop Polos</title>
+<meta name="description" content="OUTFIT by Tanvir. Premium graphic tees, hoodies and crop polos. Order directly from Dhaka.">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --card: #1a1a1a;
+  --text: #f5f5f5;
+  --muted: #aaa;
+  --accent: #fff;
+  --border: #2a2a2a;
+  --price: #fff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 10; }
+.logo { font-weight: 700; letter-spacing: 2px; font-size: 20px; }
+nav a { color: var(--text); margin-left: 16px; text-decoration: none; font-size: 14px; }
+.cart-btn { background: var(--accent); color: #000; border: none; padding: 8px 14px; border-radius: 20px; font-weight: 600; cursor: pointer; }
+.hero { padding: 40px 20px; text-align: center; }
+.hero h1 { font-size: 28px; margin-bottom: 8px; }
+.hero p { color: var(--muted); margin-bottom: 20px; }
+.filters { display: flex; gap: 8px; padding: 0 20px 20px; overflow-x: auto; }
+.filters button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+.filters button.active { background: var(--accent); color: #000; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 0 16px 40px; }
+.card { background: var(--card); border-radius: 12px; overflow: hidden; cursor: pointer; }
+.card img { width: 100%; aspect-ratio: 3/4; object-fit: cover; background: #222; }
+.card .info { padding: 10px; }
+.card h3 { font-size: 14px; font-weight: 500; }
+.card .price { font-weight: 600; margin-top: 4px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+.modal.open { display: flex; }
+.modal-content { background: var(--card); border-radius: 16px; max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal-content img { width: 100%; }
+.modal-body { padding: 16px; }
+.sizes { display: flex; gap: 8px; margin: 12px 0; }
+.sizes button { flex: 1; padding: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 8px; cursor: pointer; }
+.sizes button.selected { background: var(--accent); color: #000; }
+.order-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.order-btns a, .order-btns button { display: block; text-align: center; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+.btn-fb { background: #1877f2; color: #fff; }
+.btn-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); color: #fff; }
+.btn-cart { background: var(--accent); color: #000; border: none; width: 100%; }
+.cart-drawer { position: fixed; right: 0; top: 0; height: 100%; width: min(360px, 100%); background: var(--card); transform: translateX(100%); transition: 0.3s; z-index: 200; padding: 20px; overflow-y: auto; }
+.cart-drawer.open { transform: translateX(0); }
+.close { float: right; background: none; border: none; color: var(--text); font-size: 24px; cursor: pointer; }
+.footer { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); }
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); padding: 0 40px 60px; }
+  .hero h1 { font-size: 42px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">OUTFIT</div>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="https://www.instagram.com/outfitbytanvir" target="_blank">Instagram</a>
+    <a href="https://www.facebook.com/outfitbytanvir/" target="_blank">Facebook</a>
+  </nav>
+  <button class="cart-btn" onclick="toggleCart()">Cart (<span id="cart-count">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>OUTFIT</h1>
+  <p>Graphic tees, hoodies & crop polos. Order directly or message us.</p>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <a href="https://m.me/outfitbytanvir" class="btn-fb" style="padding:12px 24px; border-radius:24px; text-decoration:none;">Message on Facebook</a>
+    <a href="https://ig.me/m/outfitbytanvir" class="btn-ig" style="padding:12px 24px; border-radius:24px; text-decoration:none;">Message on Instagram</a>
+  </div>
+</section>
+
+<div class="filters" id="filters">
+  <button class="active" data-cat="all">All</button>
+  <button data-cat="tee">Tees</button>
+  <button data-cat="hoodie">Hoodies</button>
+  <button data-cat="crop">Crop Polos</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <img id="modal-img" src="" alt="">
+    <div class="modal-body">
+      <h2 id="modal-name"></h2>
+      <p id="modal-price" style="font-weight:600; margin:8px 0;"></p>
+      <div class="sizes" id="sizes"></div>
+      <div class="order-btns">
+        <button class="btn-cart" onclick="addToCart()">Add to Cart</button>
+        <a class="btn-fb" id="msg-fb" href="#" target="_blank">Message on Facebook</a>
+        <a class="btn-ig" id="msg-ig" href="#" target="_blank">Message on Instagram</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cart-drawer" id="cart">
+  <button class="close" onclick="toggleCart()">×</button>
+  <h2>Your Cart</h2>
+  <div id="cart-items"></div>
+  <div id="cart-total" style="margin-top:16px; font-weight:600;"></div>
+  <div class="order-btns" style="margin-top:16px;">
+    <a class="btn-fb" id="order-fb" href="#" target="_blank">Order via Facebook</a>
+    <a class="btn-ig" id="order-ig" href="#" target="_blank">Order via Instagram</a>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>OUTFIT by Tanvir • Dhaka</p>
+  <p><a href="https://www.instagram.com/outfitbytanvir" style="color:#fff;">Instagram</a> • <a href="https://www.facebook.com/outfitbytanvir/" style="color:#fff;">Facebook</a></p>
+  <p style="margin-top:12px; font-size:12px;">Delivery: Dhaka ৳80 • Suburbs ৳120 • Outside ৳150</p>
+</footer>
+
+<script>
+const PRODUCTS = [
+  {id:"T01", name:"Sunglasses Cat Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T02", name:"Headphones Puppy Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T03", name:"Winking Panda Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T04", name:"Powerpuff Trio Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T05", name:"Angry Cat Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T06", name:"Bamboo Panda Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T07", name:"Heart Trio Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T08", name:"Pikachu Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T09", name:"Pochacco Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T10", name:"Kuromi Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T11", name:"Don't Mess Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"T12", name:"Bunny Tee", cat:"tee", price:369, image:"assets/placeholder.webp"},
+  {id:"H01", name:"Puppy Couple Hoodie", cat:"hoodie", price:599, image:"assets/placeholder.webp"},
+  {id:"H02", name:"Heart Trio Hoodie", cat:"hoodie", price:599, image:"assets/placeholder.webp"},
+  {id:"H03", name:"PUPPY Hoodie Black", cat:"hoodie", price:599, image:"assets/placeholder.webp"},
+  {id:"H04", name:"PUPPY Hoodie Purple", cat:"hoodie", price:599, image:"assets/placeholder.webp"},
+  {id:"C01", name:"Pink Crop Polo", cat:"crop", price:349, image:"assets/placeholder.webp"},
+  {id:"C02", name:"Purple Crop Polo", cat:"crop", price:349, image:"assets/placeholder.webp"},
+  {id:"C03", name:"Sky Blue Crop Polo", cat:"crop", price:349, image:"assets/placeholder.webp"},
+  {id:"C04", name:"Red Crop Polo", cat:"crop", price:349, image:"assets/placeholder.webp"}
+];
+
+
+function placeholderSrc(name) {
+  const safe = String(name)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#1a1a1a"/><text x="150" y="200" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-family="system-ui,-apple-system,sans-serif" font-size="16">${safe}</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+const SIZES = ["S","M","L","XL"];
+let cart = JSON.parse(localStorage.getItem("outfit-cart") || "[]");
+let currentProduct = null;
+let selectedSize = "M";
+
+function renderProducts(filter = "all") {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  PRODUCTS.filter(p => filter === "all" || p.cat === filter).forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `<img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src=placeholderSrc(this.alt)"><div class="info"><h3>${p.name}</h3><div class="price">৳${p.price}</div></div>`;
+    card.onclick = () => openModal(p);
+    grid.appendChild(card);
+  });
+}
+
+function openModal(p) {
+  currentProduct = p;
+  selectedSize = "M";
+  const modalImg = document.getElementById("modal-img");
+  modalImg.onerror = function() { this.onerror = null; this.src = placeholderSrc(p.name); };
+  modalImg.src = p.image;
+  document.getElementById("modal-name").textContent = p.name;
+  document.getElementById("modal-price").textContent = "৳" + p.price;
+  const sizesDiv = document.getElementById("sizes");
+  sizesDiv.innerHTML = SIZES.map(s => `<button class="${s===selectedSize?'selected':''}" onclick="selectSize('${s}', this)">${s}</button>`).join("");
+  const msg = encodeURIComponent(`Hi, I want to order: ${p.name} (Size ${selectedSize}) - ৳${p.price}`);
+  document.getElementById("msg-fb").href = `https://m.me/outfitbytanvir?text=${msg}`;
+  document.getElementById("msg-ig").href = `https://ig.me/m/outfitbytanvir?text=${msg}`;
+  document.getElementById("modal").classList.add("open");
+}
+
+function selectSize(s, btn) {
+  selectedSize = s;
+  document.querySelectorAll("#sizes button").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected");
+}
+
+function addToCart() {
+  if (!currentProduct) return;
+  const existing = cart.find(i => i.id === currentProduct.id && i.size === selectedSize);
+  if (existing) existing.qty++;
+  else cart.push({...currentProduct, size: selectedSize, qty: 1});
+  saveCart();
+  document.getElementById("modal").classList.remove("open");
+  updateCartUI();
+}
+
+function saveCart() {
+  localStorage.setItem("outfit-cart", JSON.stringify(cart));
+  document.getElementById("cart-count").textContent = cart.reduce((a,b) => a + b.qty, 0);
+}
+
+function updateCartUI() {
+  const items = document.getElementById("cart-items");
+  items.innerHTML = cart.map((i, idx) => `<div style="margin:12px 0; display:flex; justify-content:space-between;"><span>${i.name} (${i.size}) × ${i.qty}</span><span>৳${i.price * i.qty}</span></div>`).join("") || "<p>Cart is empty</p>";
+  let total = cart.reduce((a,b) => a + b.price * b.qty, 0);
+  const teeQty = cart.filter(i => i.cat === "tee").reduce((a,b) => a + b.qty, 0);
+  const teeDiscount = Math.floor(teeQty / 3) * (369*3 - 999);
+  total -= teeDiscount;
+  document.getElementById("cart-total").innerHTML = `Total: ৳${total} ${teeDiscount ? `<br><small style="color:#aaa">Bundle discount applied</small>` : ""}`;
+  const summary = cart.map(i => `${i.name} (${i.size}) × ${i.qty}`).join(", ");
+  const msg = encodeURIComponent(`Hi OUTFIT, I want to order:\n${summary}\nTotal: ৳${total}\nPlease confirm.`);
+  document.getElementById("order-fb").href = `https://m.me/outfitbytanvir?text=${msg}`;
+  document.getElementById("order-ig").href = `https://ig.me/m/outfitbytanvir?text=${msg}`;
+}
+
+function toggleCart() {
+  document.getElementById("cart").classList.toggle("open");
+  updateCartUI();
+}
+
+document.getElementById("modal").onclick = e => { if (e.target.id === "modal") e.target.classList.remove("open"); };
+
+document.querySelectorAll(".filters button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderProducts(btn.dataset.cat);
+  };
+});
+
+renderProducts();
+saveCart();
+</script>
+</body>
+</html>
